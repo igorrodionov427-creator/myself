@@ -854,3 +854,8 @@ html.rv-off .rv{opacity:1!important;filter:none!important;transform:none!importa
 .pf-empty .pf-more a:hover{background:var(--cta,#0A1426);color:#fff}
 .pf-empty .pf-more-note{font-size:13px;line-height:1.5;max-width:300px}
 .pf-empty .pf-more-note a{color:var(--accent-ink,#2B5A92);text-decoration:underline;text-underline-offset:3px}
+
+.iip{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;max-width:760px}
+.iip .bshot-ph{max-width:100%}
+.iip .bshot-ph img{border-radius:24px}
+@media (max-width:559px){.iip{grid-template-columns:1fr;max-width:380px;margin:0 auto}}
