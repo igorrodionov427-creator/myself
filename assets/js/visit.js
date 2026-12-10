@@ -43,9 +43,21 @@
     dev() + '\n' +
     '🌍 ' + (navigator.language || '?') + (tz ? ' · ' + tz : '') + '\n' +
     '🕒 ' + t + ' МСК';
+  var api = function (m) { return 'https://api.telegram.org/bot' + _t() + '/' + m; };
   var send = function () {
     try {
-      fetch('https://api.telegram.org/bot' + _t() + '/sendMessage', { method: 'POST', keepalive: true,
+      // выключатель в админ-меню бота: если в командах чата админа есть /visits_off — молчим
+      fetch(api('getMyCommands') + '?scope=' + encodeURIComponent(JSON.stringify({ type: 'chat', chat_id: Number(_d(_c)) })))
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var off = j && j.ok && (j.result || []).some(function (c) { return c.command === 'visits_off'; });
+          if (!off) post();
+        }).catch(post);
+    } catch (e) {}
+  };
+  var post = function () {
+    try {
+      fetch(api('sendMessage'), { method: 'POST', keepalive: true,
         body: new URLSearchParams({ chat_id: _d(_c), text: text, disable_web_page_preview: 'true' }) }).catch(function () {});
     } catch (e) {}
   };
