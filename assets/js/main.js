@@ -305,3 +305,11 @@ function onMQ(mq, fn) { if (mq.addEventListener) mq.addEventListener('change', f
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(i + (dx < 0 ? 1 : -1));
   }, { passive: true });
 })();
+
+// выбор языка: закрыть список по клику снаружи и по Esc
+(() => {
+  const dd = document.querySelector('details.lang-sw');
+  if (!dd) return;
+  document.addEventListener('click', e => { if (dd.open && !dd.contains(e.target)) dd.open = false; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && dd.open) { dd.open = false; dd.querySelector('summary').focus(); } });
+})();
