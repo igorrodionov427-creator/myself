@@ -1,5 +1,5 @@
 /* Уведомление владельцу о заходе на сайт: одно сообщение админу @voriq_applicationsBot на каждый просмотр страницы.
-   Ничего не хранит в браузере (без cookie/localStorage), IP не передаёт. Роботов и автотесты пропускает. */
+   Ничего не хранит в браузере (без cookie/localStorage). IP узнаёт через api.ipify.org (браузер сам его не знает). Роботов и автотесты пропускает. */
 (function () {
   try {
     var h = location.hostname;
@@ -55,7 +55,17 @@
         }).catch(post);
     } catch (e) {}
   };
-  var post = function () {
+  // IP посетителя: браузер его не знает, спрашиваем api.ipify.org; не ответил за 2,5 с — шлём без IP
+  var withIp = function (cb) {
+    var done = false, fin = function (ip) { if (done) return; done = true; cb(ip); };
+    setTimeout(function () { fin(''); }, 2500);
+    try {
+      fetch('https://api.ipify.org?format=json').then(function (r) { return r.json(); })
+        .then(function (j) { fin(j && j.ip ? String(j.ip).slice(0, 45) : ''); }).catch(function () { fin(''); });
+    } catch (e) { fin(''); }
+  };
+  var post = function () { withIp(function (ip) { if (ip) text = text.replace('\n🕒 ', '\n🖧 IP: ' + ip + '\n🕒 '); postNow(); }); };
+  var postNow = function () {
     try {
       fetch(api('sendMessage'), { method: 'POST', keepalive: true,
         body: new URLSearchParams({ chat_id: _d(_c), text: text, disable_web_page_preview: 'true' }) }).catch(function () {});
