@@ -869,3 +869,10 @@ html.rv-off .rv{opacity:1!important;filter:none!important;transform:none!importa
 /* языки СНГ: слова длиннее — заголовок первого экрана чуть мельче */
 html:is([lang=az],[lang=hy],[lang=be],[lang=kk],[lang=ky],[lang=tg],[lang=uz]) .hero h1 .ln{font-size:.86em}
 html:is([lang=az],[lang=hy],[lang=be],[lang=kk],[lang=ky],[lang=tg],[lang=uz]) .hero .tag{white-space:normal;max-width:calc(600*var(--u));line-height:1.2;font-size:calc(21*var(--u))}
+/* страницы «Программа для ...» */
+.pg-shot{display:block;padding:8px;border-radius:26px;background:rgba(255,255,255,.75);box-shadow:var(--sh-3)}
+.pg-shot img{width:100%;border-radius:19px}
+.pg-note{color:var(--muted);font-size:14.5px}
+.pg-grid>*{min-width:0}
+.pg-grid .hero-btns{display:flex;flex-wrap:wrap;gap:12px}
+.dts.pg-dts{display:block;columns:auto;margin-top:20px}
