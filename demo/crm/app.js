@@ -255,7 +255,6 @@
     else if (d.stamp) { const x = S.passes[+d.stamp]; x.n++; const gift = x.n >= N.passes.of; if (gift) x.n = 0; save(); draw(); toast(gift ? `${x.c}: ${N.passes.gift}!` : `${x.c}: визит отмечен`); }
     else if (d.stock) { const [i, n] = d.stock.split('|').map(Number); S.stock[i].q = Math.max(0, S.stock[i].q + n); save(); draw(); }
     else if (b.id === 'add') form(tab === 'schedule' ? { day } : {});
-    else if (b.id === 'fit') { tab = 'fit'; draw(true); }
     else if (b.id === 'reset') { S = seed(); try { localStorage.removeItem(LS); } catch (x) {} day = TODAY; q = ''; draw(); toast('Исходные данные восстановлены'); }
   });
   document.addEventListener('input', e => { if (e.target.id === 'q') { q = e.target.value; $('#cl').innerHTML = clientRows(); } else if (e.target.closest('#calc')) calcSum(); else if (e.target.closest('#wish')) wish(); });
