@@ -34,11 +34,11 @@
   };
   var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
   var t = new Date().toLocaleString('ru-RU', { timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-  var p = decodeURI(location.pathname) + (location.hash || '');
+  var p = decodeURI(location.pathname);
   var q = location.search.replace(/[?&]visit-test\b/, '');
   var text = '👀 Заход на сайт voriq.ru\n' +
     '📄 ' + (document.title || '').replace(/\s*\|\s*VORIQ$/, '').slice(0, 90) + '\n' +
-    '🔗 ' + location.origin + p + (q && q !== '?' ? q : '') + '\n' +
+    '🔗 ' + location.origin + p + (q && q !== '?' ? q : '') + (location.hash || '') + '\n' +
     '↪️ Откуда: ' + from() + '\n' +
     dev() + '\n' +
     '🌍 ' + (navigator.language || '?') + (tz ? ' · ' + tz : '') + '\n' +
@@ -66,6 +66,7 @@
   };
   var post = function () { withIp(function (ip) { if (ip) text = text.replace('\n🕒 ', '\n🖧 IP: ' + ip + '\n🕒 '); postNow(); }); };
   var postNow = function () {
+    if (window.VORIQ_DEMO) text = text.replace(/^.*\n/, '🔥 Нажали «Собрать свою» в демо ' + window.VORIQ_DEMO + '\n');
     try {
       fetch(api('sendMessage'), { method: 'POST', keepalive: true,
         body: new URLSearchParams({ chat_id: _d(_c), text: text, disable_web_page_preview: 'true' }) }).catch(function () {});

@@ -7,7 +7,7 @@
   const status = document.getElementById('formStatus');
   const okBox = document.getElementById('formOk');
   const btnLabel = btn.querySelector('.lbl-t');
-  let busy = false;
+  let busy = false, demo = null;                   // demo — из какого примера программы пришёл клиент
   const LOADED = Date.now(); let LAST = 0, SENT = 0;   // антиспам, только в памяти страницы
   const isEN = document.documentElement.lang === 'en';
   const L = (ru, en) => isEN ? en : ru;            // тексты для английской версии
@@ -82,7 +82,7 @@
     if (!r.ok) throw new Error('HTTP ' + r.status);
   }
   async function sendToTelegram(lead) {
-    const text = `🆕 Заявка с сайта Voriq (форма)\n\n👤 Имя: ${lead.name}\n📱 Связь: ${lead.ctype} — ${lead.contact}\n📂 Тип: ${lead.type}\n📝 Задача: ${lead.msg}${isEN ? '\n🌍 Язык сайта: EN' : ''}\n\n🌐 ${lead.page}`;
+    const text = `🆕 Заявка с сайта Voriq (форма)\n\n👤 Имя: ${lead.name}\n📱 Связь: ${lead.ctype} — ${lead.contact}\n📂 Тип: ${lead.type}\n📝 Задача: ${lead.msg}${lead.demo ? '\n🖥 Смотрел демо: ' + lead.demo : ''}${isEN ? '\n🌍 Язык сайта: EN' : ''}\n\n🌐 ${lead.page}`;
     const tg = lead.ctype === 'Telegram' && /^@?[A-Za-z0-9_]{5,32}$/.test(lead.contact);
     const body = new URLSearchParams({ chat_id: _d(_c), text, disable_web_page_preview: 'true' });
     if (tg) body.set('reply_markup', JSON.stringify({ inline_keyboard: [[{ text: '💬 Написать клиенту', url: 'https://t.me/' + lead.contact.replace('@', '') }]] }));
@@ -109,6 +109,7 @@
       type: (form.querySelector('input[name=type]:checked') || {}).value || '—',
       msg: form.elements.msg.value.trim().slice(0, 2000) || '—',
       page: location.href,
+      demo: demo ? demo.label : '',
     };
     busy = true; btn.disabled = true; btn.setAttribute('aria-busy', 'true');
     const prevIcon = btn.querySelector('svg'); prevIcon.style.display = 'none';
@@ -141,4 +142,20 @@
     const r = form.querySelector(`input[name=type][value="${a.dataset.type}"]`);
     if (r) r.checked = true;
   }));
+
+  /* пришли из демо по кнопке «Собрать свою»: /?demo=ниша.страна.Название#contact.
+     Название примера берём только из списка ниш, компанию чистит VLink */
+  if (/^\?demo=/.test(location.search)) {
+    const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    Promise.all([load('/demo/crm/niches.js'), load('/demo/crm/link.js')]).then(() => {
+      const p = window.VLink.parse(location.search.replace('demo=', ''));
+      if (!Object.hasOwn(NICHES, p.niche)) return;
+      const title = NICHES[p.niche].title;
+      demo = { label: `«${title}»` + (p.name ? `, компания «${p.name}»` : '') };
+      window.VORIQ_DEMO = demo.label;                  // для уведомления в visit.js
+      const r = form.querySelector('input[name=type][value="Индивидуальная разработка"]');
+      if (r && !form.querySelector('input[name=type]:checked')) r.checked = true;
+      if (!form.elements.msg.value) form.elements.msg.value = `Нужна программа как в примере «${title}».` + (p.name ? ` Компания: ${p.name}.` : '') + '\n';
+    }).catch(() => {});
+  }
 })();
